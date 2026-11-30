@@ -1,8 +1,20 @@
 const express = require('express'), crypto = require('crypto'), path = require('path');
-const Database = require('better-sqlite3');
 const R = require('./schema');
-const db = new Database(process.env.DB_FILE || 'data.db');
-db.pragma('journal_mode = WAL');
+// Persistent mode: Turso (libSQL) embedded replica. Local mode: plain SQLite file.
+let db;
+if (process.env.TURSO_URL && process.env.TURSO_TOKEN) {
+  const Database = require('libsql');
+  db = new Database(process.env.DB_FILE || '/tmp/replica.db', { syncUrl: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
+  db.sync();
+  const prep = db.prepare.bind(db);
+  db.prepare = sql => { const st = prep(sql), g = st.get.bind(st); st.get = (...a) => { const r = g(...a); if (r && r._metadata) delete r._metadata; return r; }; return st; };
+  console.log('persistent storage: Turso');
+} else {
+  const Database = require('better-sqlite3');
+  db = new Database(process.env.DB_FILE || 'data.db');
+  db.pragma('journal_mode = WAL');
+  console.log('local storage (not persistent on free hosting)');
+}
 
 // ---- schema ----
 for (const [t, r] of Object.entries(R)) {
