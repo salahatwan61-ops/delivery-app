@@ -26,3 +26,7 @@ canvas{max-height:280px}
 @media(max-width:800px){aside{width:64px}.brand,.usr span,nav a span{display:none}nav a{text-align:center;padding:12px 4px}.modal .card{grid-template-columns:1fr}}
 @media print{aside,#tools{display:none}}
 [hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{background:#e6ebf3;color:#1d2433}.tabs button.on{background:#1c6e8c;color:#fff}
+.num{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}.tot td{font-weight:700;background:#f1f4f9}.badge.draft{background:#fff3cd;color:#8a6d00}.badge.paid{background:#d4edda;color:#17692b}
+.jl{display:grid;grid-template-columns:2fr 1fr 1fr 2fr;gap:6px;margin-bottom:6px}.jl input,.jl select{width:100%}
+@media print{aside,header #tools,.tabs,button,#modal{display:none!important}main{padding:0}}

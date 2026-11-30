@@ -128,4 +128,5 @@ app.delete('/api/r/:t/:id', auth, res_, (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: 'الحذف للمدير فقط' });
   db.prepare(`DELETE FROM ${req.t} WHERE id=?`).run(req.params.id); audit(req.user, 'delete', req.t, req.params.id); res.json({ ok: 1 });
 });
+require('./accounting')(app, db, auth, audit);
 app.listen(process.env.PORT || 3000, () => console.log('running'));

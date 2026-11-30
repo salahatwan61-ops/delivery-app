@@ -12,13 +12,13 @@ $('#lf').onsubmit = async e => { e.preventDefault(); try { const f = new FormDat
 async function start() {
   try { META = await api('meta'); } catch { return; }
   $('#login').hidden = true; $('#app').hidden = false; $('#uname').textContent = META.user.name || META.user.username;
-  const items = [['dashboard', '📊', 'لوحة التحكم'], ...Object.entries(META.resources).map(([k, v]) => [k, v.icon, v.title])];
+  const items = [['dashboard', '📊', 'لوحة التحكم'], ...Object.entries(META.resources).filter(([k]) => k !== 'users').map(([k, v]) => [k, v.icon, v.title]), ['payroll', '💰', 'الرواتب'], ['accounts', '🗂️', 'دليل الحسابات'], ['journal', '📓', 'قيود اليومية'], ['reports', '📑', 'التقارير المحاسبية'], ...(META.resources.users ? [['users', '🔐', 'المستخدمون']] : [])];
   if (META.user.role === 'admin') items.push(['audit', '🧾', 'سجل العمليات']);
   $('#nav').innerHTML = items.map(([k, i, t]) => `<a data-k="${k}">${i} <span>${t}</span></a>`).join('');
   $('#nav').onclick = e => { const a = e.target.closest('a'); if (a) go(a.dataset.k); };
   go(cur);
 }
-function go(k) { cur = k; document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.k === k)); $('#tools').innerHTML = ''; k === 'dashboard' ? dash() : k === 'audit' ? audit() : list(k); }
+function go(k) { cur = k; document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.k === k)); $('#tools').innerHTML = ''; k === 'dashboard' ? dash() : k === 'audit' ? audit() : window.PAGES && PAGES[k] ? PAGES[k]() : list(k); }
 // ---------- dashboard ----------
 let charts = [];
 async function dash(from = '', to = '') {
